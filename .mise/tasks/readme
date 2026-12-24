@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Render README images from the real PanelView with fake state (no screen capture, no system access)"
+set -euo pipefail
+cd "${MISE_PROJECT_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+
+OUT="$PWD/assets/readme"
+mkdir -p "$OUT"
+
+# The test is skipped unless COMENU_README_OUT is set. It uses fake runners only.
+COMENU_README_OUT="$OUT" swift test --filter ReadmeRenderTests
+
+# Logo for the README header, scaled from the generated app icon preview.
+sips -Z 256 Resources/logo-preview.png --out "$OUT/logo.png" >/dev/null
+
+ls -l "$OUT"

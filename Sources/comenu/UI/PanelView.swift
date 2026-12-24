@@ -1,15 +1,27 @@
 import SwiftUI
+import AppKit
 
 /// One solid rounded panel (follows system light/dark): header, then sections of tiles.
 struct PanelView: View {
     let modules: [any FeatureModule]
+    let mark: NSImage
+    let facts: [String]
+    @Environment(\.isStaticRender) private var isStaticRender
 
-    private static let facts: [String] = {
+    /// `mark` and `facts` default to the running app's; README renders pass their own.
+    init(modules: [any FeatureModule], mark: NSImage = MenuBarGlyph.image, facts: [String] = PanelView.facts(appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)) {
+        self.modules = modules
+        self.mark = mark
+        self.facts = facts
+    }
+
+    /// Real facts only: the macOS version and the app version when known.
+    static func facts(appVersion: String?) -> [String] {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         var list = ["macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"]
-        if let app = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String { list.append("v\(app)") }
+        if let appVersion { list.append("v\(appVersion)") }
         return list
-    }()
+    }
 
     /// Cards of the visible modules, grouped by section in first-seen order.
     private var sections: [(section: CardSection, rows: [[CardDescription]])] {
@@ -78,7 +90,7 @@ struct PanelView: View {
 
     @ViewBuilder private var panelBackground: some View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.panel)
-        if Theme.Panel.usesGlass {
+        if Theme.Panel.usesGlass && !isStaticRender {
             Color.clear.glassEffect(.regular, in: shape)
         } else {
             shape.fill(Theme.Tone.panelFill)
@@ -88,13 +100,13 @@ struct PanelView: View {
     /// Mark, name and chips on one line.
     private var header: some View {
         HStack(spacing: Theme.Space.s) {
-            Image(nsImage: MenuBarGlyph.image)
+            Image(nsImage: mark)
                 .resizable()
                 .frame(width: Theme.Size.headerMark, height: Theme.Size.headerMark)
                 .foregroundStyle(Theme.Tone.primary)
             Text("comenu").font(Theme.Font.appName).foregroundStyle(Theme.Tone.primary)
             Spacer(minLength: 0)
-            ForEach(Self.facts, id: \.self) { Chip($0) }
+            ForEach(facts, id: \.self) { Chip($0) }
         }
     }
 }

@@ -24,6 +24,9 @@ enum Theme {
         static let headerMark: CGFloat = 18
         static let borderWidth: CGFloat = 1
         static let rimWidth: CGFloat = 1
+        static let switchWidth: CGFloat = 38
+        static let switchHeight: CGFloat = 22
+        static let switchKnobInset: CGFloat = 2
         static let noteLines = 3
     }
     enum Radius {
@@ -57,6 +60,8 @@ enum Theme {
         static let tileFill = dynamic(light: 1.0, dark: 0.18).opacity(0.9)
         static let tileBorder = SwiftUI.Color.primary.opacity(0.10)
         static let chipFill = SwiftUI.Color.primary.opacity(0.08)
+        static let switchOff = SwiftUI.Color.primary.opacity(0.2)
+        static let knob = SwiftUI.Color.white
         static let hoverWash = SwiftUI.Color.primary.opacity(0.05)
         static let pressedWash = SwiftUI.Color.primary.opacity(0.10)
         static let hairline = SwiftUI.Color.primary.opacity(0.15)

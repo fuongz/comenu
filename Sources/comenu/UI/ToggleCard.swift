@@ -5,6 +5,7 @@ import SwiftUI
 /// state). Notes and the action button sit outside it and keep their own behaviour.
 struct ToggleCard: View {
     let card: CardDescription
+    @Environment(\.isStaticRender) private var isStaticRender
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -20,9 +21,13 @@ struct ToggleCard: View {
                     if let detail = card.detail { NoteText(detail) }
                     ForEach(card.notes, id: \.self) { NoteText($0) }
                     if let action = card.action {
-                        Button(action.title) { action.run() }
-                            .buttonStyle(.link)
-                            .font(Theme.Font.caption)
+                        if isStaticRender {
+                            Text(action.title).font(Theme.Font.caption).foregroundStyle(Color.accentColor)
+                        } else {
+                            Button(action.title) { action.run() }
+                                .buttonStyle(.link)
+                                .font(Theme.Font.caption)
+                        }
                     }
                 }
                 .padding(.horizontal, Theme.Space.m)
@@ -44,14 +49,20 @@ struct ToggleCard: View {
                     .font(.system(size: Theme.Size.tileIcon, weight: .medium))
                     .foregroundStyle(card.isOn ? Theme.Tone.primary : Theme.Tone.secondary)
                 Spacer(minLength: 0)
-                Toggle(card.title, isOn: .constant(card.isOn))
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-                    .tint(Theme.Tone.on)
-                    // Display only: the surrounding button owns the click.
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                Group {
+                    if isStaticRender {
+                        SwitchPicture(isOn: card.isOn)
+                    } else {
+                        Toggle(card.title, isOn: .constant(card.isOn))
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                            .tint(Theme.Tone.on)
+                    }
+                }
+                // Display only: the surrounding button owns the click.
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             Spacer(minLength: Theme.Space.s)
             Text(card.title).font(Theme.Font.title).foregroundStyle(Theme.Tone.primary)
