@@ -1,0 +1,4 @@
+# `build` lives in .mise/tasks/build (long logic stays a normal script).
+[tasks.test]
+description = "Run unit tests (fake runner, never touches system settings)"
+run = "swift test"

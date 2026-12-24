@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Regenerate app icon and menu bar glyph from Tools/make-logo.swift"
+set -euo pipefail
+cd "${MISE_PROJECT_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+swift Tools/make-logo.swift Resources

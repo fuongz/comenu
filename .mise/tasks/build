@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#MISE description="Build release, install /Applications/comenu.app and open it"
+# Builds comenu, packages comenu.app into /Applications and opens it.
+set -euo pipefail
+cd "${MISE_PROJECT_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+
+APP="/Applications/comenu.app"
+ID="com.fuongz.comenu"
+
+# Never overwrite an app that isn't ours.
+if [ -e "$APP" ]; then
+  existing=$(defaults read "$APP/Contents/Info" CFBundleIdentifier 2>/dev/null || true)
+  if [ "$existing" != "$ID" ]; then
+    echo "Stop: $APP exists and is not comenu (bundle id '${existing:-unknown}')." >&2
+    exit 1
+  fi
+fi
+
+swift build -c release
+BIN="$(swift build -c release --show-bin-path)/comenu"
+
+STAGE="$(mktemp -d)/comenu.app"
+mkdir -p "$STAGE/Contents/MacOS"
+cp "$BIN" "$STAGE/Contents/MacOS/comenu"
+cp Resources/Info.plist "$STAGE/Contents/Info.plist"
+mkdir -p "$STAGE/Contents/Resources"
+cp Resources/AppIcon.icns Resources/MenuBarGlyph.png "$STAGE/Contents/Resources/"
+# Sign with a stable identity so the Full Disk Access grant survives rebuilds
+# (TCC keys the grant on the signature; ad-hoc changes on every build).
+# Override with COMENU_SIGN_IDENTITY; never creates certificates.
+IDENTITY="${COMENU_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*\([0-9A-F]\{40\}\) "Apple Development:.*/\1/p' | head -1)}"
+if [ -z "$IDENTITY" ]; then
+  echo "Warning: no Apple Development identity; signing ad-hoc. Full Disk Access will need re-granting after each build." >&2
+  IDENTITY="-"
+fi
+codesign --force --sign "$IDENTITY" --identifier "$ID" "$STAGE"
+
+pkill -x comenu 2>/dev/null || true
+rm -rf "$APP"
+cp -R "$STAGE" "$APP"
+open "$APP"
+echo "Installed and opened $APP"
